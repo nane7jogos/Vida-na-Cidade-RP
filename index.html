@@ -648,6 +648,7 @@ const AVCAT=[
  {k:'glasses',t:'Óculos',items:[['nada','Nada','🚫',0],['redondo','Redondo','👓',18],['escuro','Escuro','🕶️',30],['coracao','Coração','💖',36],['estrelas','Óculos de estrela','🌟',60]]},
  {k:'back',t:'Costas',items:[['nada','Nada','🚫',0],['mochila','Mochila','🎒',18],['capa','Capa de herói','🦸',45],['fada','Asas de fada','🧚',60],['jetpack','Jetpack','🚀',90],['anjo','Asas de anjo','👼',90]]},
 ];
+AVCAT.splice(3,0,{k:'shoes',t:'Sapatos',col:['shoeC','Cor do sapato',['#ffffff','#1d1d1d','#8d5524','#c68642','#e63946','#ff5d8f','#ff9f1c','#ffd93d','#2ec27e','#4d96ff','#2f4b8a','#9b5de5']],items:[['padrao','Do look','👟',0],['tenis','Tênis','👟',15],['tenisCano','Tênis cano alto','👟',30],['sapatilha','Sapatilha (fem.)','🩰',15],['sandalia','Sandália (fem.)','👡',18],['salto','Salto alto (fem.)','👠',36],['rasteira','Rasteirinha (fem.)','🩴',12],['chinelo','Chinelo','🩴',9],['sandaliaM','Sandália (masc.)','🩴',18],['social','Sapato social (masc.)','👞',30],['bota','Bota','👢',30],['botinha','Botinha (fem.)','👢',30]]});
 const AVFACE={eyes:1,brows:1,mouth:1,glasses:1,hat:1,hairStyle:1};
 function avDefault(girl){return{gender:girl?'menina':'menino',outfit:girl?AVO[0]:AVO[3],outfit2:girl?'#ffffff':'#2f4b8a',hair:AVH[1],skin:AVS[1],eyes:girl?'brilho':'redondo',brows:'fina',mouth:'sorriso',hairStyle:girl?'chiquinha':'curto',hat:girl?'laco':'nada',glasses:'nada',back:'nada',cloth:girl?'vestido':'camiseta'};}
 function avFromOld(st){const L=st.look||{},girl=L.g!=='boy',a=avDefault(girl);
@@ -683,7 +684,16 @@ function buildAv(o){const girl=o.gender==='menina',mat=pmat,{BOX,SPH,CYL,CONE}=A
     add(BOX,pants||skin,0,-.22,0,.19,.42,.21,L);
     if(st==='esportivo')add(BOX,white,0,-.3,0,.2,.22,.22,L);
     if(st==='heroi')add(BOX,c2,0,-.32,0,.2,.24,.22,L);
-    add(BOX,shoeM,0,-.42,.05,.24,.12,.32,L);if(!girl||st==='esportivo'||st==='social')add(BOX,dark,0,-.48,.05,.25,.04,.33,L);}
+    const sh=o.shoes&&o.shoes!=='padrao'?o.shoes:null;
+    if(!sh){add(BOX,shoeM,0,-.42,.05,.24,.12,.32,L);if(!girl||st==='esportivo'||st==='social')add(BOX,dark,0,-.48,.05,.25,.04,.33,L);}
+    else{const sc=mat(o.shoeC||({social:'#3b2416',bota:'#8d5524',botinha:'#8d5524',salto:'#e63946',chinelo:'#4d96ff',sandaliaM:'#8d5524'}[sh]||'#ffffff')),wt=white,br=mat('#5c3a21'),foot=()=>add(BOX,skin,0,-.43,.05,.19,.08,.28,L);
+      if(sh==='tenis'||sh==='tenisCano'){add(BOX,sc,0,-.42,.05,.24,.13,.33,L);add(BOX,wt,0,-.48,.05,.25,.05,.34,L);add(BOX,wt,0,-.355,.13,.12,.02,.1,L);if(sh==='tenisCano'){add(BOX,sc,0,-.32,0,.23,.16,.24,L);add(BOX,wt,0,-.25,0,.235,.03,.245,L);}}
+      if(sh==='sapatilha'){add(BOX,sc,0,-.45,.05,.22,.07,.3,L);add(SPH,pink,0,-.4,.17,.035,.025,.025,L);}
+      if(sh==='sandalia'||sh==='rasteira'||sh==='chinelo'||sh==='sandaliaM'){foot();add(BOX,sh==='chinelo'?sc:sh==='sandaliaM'?br:mat('#c68642'),0,-.48,.05,.24,.04,.32,L);
+        if(sh==='chinelo')add(BOX,wt,0,-.445,.11,.03,.04,.14,L);else{add(BOX,sc,0,-.42,.13,.25,.04,.05,L);add(BOX,sc,0,-.42,-.02,.25,.04,.05,L);if(sh==='sandalia'||sh==='sandaliaM')add(BOX,sc,0,-.38,-.08,.2,.04,.06,L);}}
+      if(sh==='salto'){add(BOX,sc,0,-.41,.08,.2,.09,.26,L);add(BOX,sc,0,-.46,-.08,.05,.1,.05,L);add(BOX,sc,0,-.46,.17,.18,.04,.08,L);}
+      if(sh==='social'){add(BOX,mat(o.shoeC||'#3b2416','shine'),0,-.42,.05,.24,.12,.33,L);add(BOX,dark,0,-.48,.05,.25,.04,.34,L);}
+      if(sh==='bota'||sh==='botinha'){add(BOX,sc,0,sh==='bota'?-.3:-.36,0,.23,sh==='bota'?.3:.18,.25,L);add(BOX,sc,0,-.42,.05,.24,.12,.33,L);add(BOX,br,0,-.48,.05,.25,.05,.34,L);}}}
   const cyl=(rt,rb,h,y,m)=>add(own(new THREE.CylinderGeometry(rt,rb,h,20)),m,0,y,0,1,1,1);
   const ring=(r,y,m)=>{add(own(new THREE.TorusGeometry(r,.035,8,20)),m,0,y,0,1,1,1).rotation.x=Math.PI/2;};
   const round={vestido:1,saia:1,macacao:1,tutu:1,princesa:1,shortinho:1}[st];
@@ -811,7 +821,7 @@ function buildAv(o){const girl=o.gender==='menina',mat=pmat,{BOX,SPH,CYL,CONE}=A
   return g;}
 function disposeAv(g){g.traverse(m=>{if(m.geometry&&m.geometry.userData.own)m.geometry.dispose();});}
 /* ---------- loja de visual (igual ao Parkour STAR): fotos 3D, preços, cores e provador ---------- */
-let avCat='hairStyle',preview={};
+let avCat='hairStyle',preview={},WARD=false;
 const avOwned=(k,id,p)=>p===0||!!(S.own&&S.own[k+':'+id]);
 function avItem(k,id){const c=AVCAT.find(x=>x.k===k),it=c.items.find(x=>x[0]===id);return{n:it[1],p:it[3],ic:it[2]};}
 const curAv=()=>Object.assign({},S.av,preview);
@@ -838,8 +848,8 @@ function pvTick(dt){if(!PV.r||!PV.cv.isConnected)return;const obj=VW&&PV.obj;if(
   PV.cy=(PV.cy==null?y:PV.cy+(y-PV.cy)*Math.min(1,dt*6));
   if(obj){PV.obj.rotation.y=PV.cy;const f=PV.fc,d=f.r/Math.sin(15*Math.PI/180)*1.05*PV.zoom;PV.cam.position.set(f.c.x,f.c.y+f.r*.5,f.c.z+d);PV.cam.near=d/60;PV.cam.far=d*5;PV.cam.updateProjectionMatrix();PV.cam.lookAt(f.c);PV.r.render(PV.sc,PV.cam);return;}
   PV.av.rotation.y=PV.cy;
-  const face=AVFACE[avCat],u=PV.av.userData,sc=PV.av.scale.x,ty=(face?(u.eye||1.55)-.05:((u.eye||1.55)+.2)*.62)*sc,dist=(face?2.4:4.6)*PV.zoom*Math.max(.75,sc*(u.dy?1+u.dy*.6:1));
-  PV.cam.near=.1;PV.cam.far=60;PV.cam.updateProjectionMatrix();PV.cam.position.set(0,ty+.25,dist);PV.cam.lookAt(0,ty,0);
+  const u=PV.av.userData,sc=PV.av.scale.x,top=((u.eye||1.55)+.55)*sc,ty=top*.5,dist=(top*.5+.25)/Math.tan(15*Math.PI/180)*1.08*PV.zoom;
+  PV.cam.near=.1;PV.cam.far=60;PV.cam.updateProjectionMatrix();PV.cam.position.set(0,ty+.15,dist);PV.cam.lookAt(0,ty-(1-PV.zoom)*.0,0);
   const s=Math.sin(PV.t*2.2)*.08;u.aL.rotation.x=s;u.aR.rotation.x=-s;if(u.cape)u.cape.rotation.x=.12+Math.sin(PV.t*3)*.05;
   PV.r.render(PV.sc,PV.cam);}
 // fotos dos itens
@@ -848,7 +858,7 @@ function thInit(){if(TH.r!==undefined)return TH.r;try{TH.r=new THREE.WebGLRender
   TH.sc=new THREE.Scene();TH.sc.add(new THREE.HemisphereLight('#ffffff','#c9b9ec',1));const d=new THREE.DirectionalLight('#ffffff',.6);d.position.set(2,4,3);TH.sc.add(d);TH.cam=new THREE.PerspectiveCamera(30,1,.1,60);return TH.r;}
 function thumbOf(k,id){const o=Object.assign({},S.av,{[k]:id}),key=k+'|'+JSON.stringify(o);if(TH.cache[key])return TH.cache[key];if(!thInit())return null;
   const g=buildAv(o);TH.sc.add(g);let yaw=.35,ty=1.0,d=4.4;
-  if(AVFACE[k]){ty=1.56;d=k==='hat'?2.3:2.0;yaw=k==='hairStyle'?.65:.25;if(k==='hat')ty=1.68;}else if(k==='back'){yaw=Math.PI+.55;d=3.8;ty=1.0;}
+  const gu=g.userData;if(AVFACE[k]){ty=gu.eye+.01;d=k==='hat'?2.3:2.0;yaw=k==='hairStyle'?.65:.25;if(k==='hat')ty=gu.eye+.13;}else if(k==='back'){yaw=Math.PI+.55;d=3.8;ty=(gu.eye+.2)*.62;}else if(k==='shoes'){yaw=.7;d=1.35;ty=.12;}else{ty=(gu.eye+.2)*.6;d=4.4+gu.dy*2.5;}
   TH.cam.position.set(Math.sin(yaw)*d,ty+.2,Math.cos(yaw)*d);TH.cam.lookAt(0,ty,0);TH.r.render(TH.sc,TH.cam);
   const url=TH.r.domElement.toDataURL('image/png');TH.sc.remove(g);disposeAv(g);return TH.cache[key]=url;}
 function thQueue(box){const gen=++TH.gen,imgs=[...box.querySelectorAll('img[data-k]')];let i=0;
@@ -859,19 +869,21 @@ function avEquip(k,id){if(k==='gender'&&S.av.gender!==id){const A=S.av,g=id==='m
   S.av[k]=id;delete preview[k];}
 function renderAvShop(b){pvInit();const c=AVCAT.find(x=>x.k===avCat);
   const L=avTryList(),tot=L.reduce((a,x)=>a+x.p,0);
-  let h='<div class="avwrap"><div class="pvbox"></div><div class="pvb"><button data-v="l">◀</button><button data-v="r">▶</button><button data-v="b">Costas</button><button data-v="i">＋</button><button data-v="o">－</button></div><p class="pvh">Arraste o boneco para girar. Toque num item para provar.</p></div>';
+  let h='<div class="avwrap"><div class="pvbox"></div><div class="pvb"><button data-v="l">◀</button><button data-v="r">▶</button><button data-v="b">Costas</button><button data-v="i">＋</button><button data-v="o">－</button></div><p class="pvh">Corpo inteiro, da cabeça aos pés. Arraste para girar, ＋ para ver de perto. Toque num item para provar.</p></div>';
+  h='<div class="chips wardt"><button data-w="0" class="'+(WARD?'':'on')+'">🛍️ Loja</button><button data-w="1" class="'+(WARD?'on':'')+'">👚 Meu guarda-roupa</button></div>'+h;
   h+='<div class="chips avc">'+AVCAT.map(x=>`<button data-c="${x.k}" class="${x.k===avCat?'on':''}">${x.t}</button>`).join('')+'</div>';
   if(L.length)h+=`<div class="trybar">👗 Provando: <b>${L.map(x=>x.n).join(', ')}</b><br>Total: <b>$${tot}</b> · Você tem $${S.money}<div class="tbtns"><button id="tryBuy">Comprar $${tot}</button><button class="no" id="tryOff">Tirar tudo</button></div></div>`;
   if(c.k==='gender'){const ag=S.av.age||'crianca',sz=Math.round((S.av.size||1)*100);h+='<p class="avct">Idade <small>(grátis)</small></p><div class="chips agech">'+AGES.map(([k,n,e])=>`<button data-age="${k}" class="${k===ag?'on':''}">${e} ${n}</button>`).join('')+'</div>'+
     `<p class="avct">Tamanho: <b id="szV">${sz}%</b> <small>(grátis)</small></p><div class="szrow"><button data-sz="-1">－</button><input id="szR" type="range" min="70" max="130" step="5" value="${sz}"><button data-sz="1">＋</button></div>`;}
   for(const cc of[c.col,c.col2])if(cc)h+=`<p class="avct">${cc[1]} <small>(grátis)</small></p><div class="avsw">${cc[2].map(col=>`<button style="background:${col}" data-ck="${cc[0]}" data-col="${col}" class="${S.av[cc[0]]===col?'on':''}" aria-label="cor"></button>`).join('')}</div>`;
-  h+='<div class="avgrid">'+c.items.map(([id,n,ic,p])=>{const tr=preview[c.k]===id,on=!tr&&S.av[c.k]===id&&preview[c.k]==null,has=avOwned(c.k,id,p);
+  const itl=WARD?c.items.filter(([id,n,ic,p])=>avOwned(c.k,id,p)):c.items;if(WARD)h+='<p class="avct">No guarda-roupa ficam as coisas que já são suas. Toque para vestir.</p>';
+  h+='<div class="avgrid">'+itl.map(([id,n,ic,p])=>{const tr=preview[c.k]===id,on=!tr&&S.av[c.k]===id&&preview[c.k]==null,has=avOwned(c.k,id,p);
     return `<button class="avit ${on?'on':''} ${has?'':'lock'} ${tr?'try':''}" data-id="${id}" data-p="${p}"><span class="ph"><img data-k="${c.k}" data-id="${id}" alt=""><i>${ic}</i></span><b>${n}</b><small>${tr?'Provando':on?'Usando':has?(p?'Seu · usar':'Grátis'):'$'+p+' · provar'}</small></button>`;}).join('')+'</div>';
   b.insertAdjacentHTML('beforeend',h);
   if(PV.r){b.querySelector('.pvbox').appendChild(PV.cv);pvBuild();}else b.querySelector('.pvbox').innerHTML='<p class="pvh">O provador 3D não abriu neste aparelho.</p>';
   const man=()=>{if(!PV.manual){PV.manual=true;PV.yaw=PV.cy||0;}};
   b.querySelectorAll('.pvb button').forEach(x=>x.onclick=()=>{const v=x.dataset.v;if(v==='i')PV.zoom=Math.max(.45,PV.zoom/1.2);else if(v==='o')PV.zoom=Math.min(1.7,PV.zoom*1.2);else{man();if(v==='l')PV.yaw-=Math.PI/4;if(v==='r')PV.yaw+=Math.PI/4;if(v==='b')PV.yaw=Math.round((PV.yaw-Math.PI)/(2*Math.PI))*2*Math.PI+Math.PI;}});
-  b.querySelectorAll('.avc button').forEach(x=>x.onclick=()=>{avCat=x.dataset.c;PV.manual=false;renderShop();});
+  b.querySelectorAll('.avc button').forEach(x=>x.onclick=()=>{avCat=x.dataset.c;PV.manual=false;renderShop();});b.querySelectorAll('.wardt button').forEach(x=>x.onclick=()=>{WARD=x.dataset.w==='1';preview={};renderShop();});
   b.querySelectorAll('.agech button').forEach(x=>x.onclick=()=>{S.av.age=x.dataset.age;buildPlayer();save();renderShop();});
   {const r=b.querySelector('#szR');if(r){const setSz=v=>{S.av.size=Math.max(.7,Math.min(1.3,v/100));b.querySelector('#szV').textContent=Math.round(S.av.size*100)+'%';r.value=Math.round(S.av.size*100);pvBuild();};
     r.oninput=()=>setSz(+r.value);r.onchange=()=>{buildPlayer();save();};b.querySelectorAll('.szrow button').forEach(x=>x.onclick=()=>{setSz((S.av.size||1)*100+5*x.dataset.sz);buildPlayer();save();});}}
@@ -1180,7 +1192,7 @@ function foodMenu(){openPanel('Lanchonete','O que vai ser hoje?',[
   {l:'Lanche',sub:'+35 de comida',price:8,main:1,fn:()=>pay(8)&&(S.food=clamp(S.food+35),toast('Hmm, delícia!'),complete('eat'))},
   {l:'Prato feito',sub:'+70 de comida',price:15,fn:()=>pay(15)&&(S.food=clamp(S.food+70),toast('Barriga cheia!'),complete('eat'))},
   {l:'Sorvete',sub:'+10 de comida, +15 de diversão',price:4,fn:()=>pay(4)&&(S.food=clamp(S.food+10),S.fun=clamp(S.fun+15),toast('Geladinho!'),complete('eat'))}]);}
-function wardrobe(){openScreen('shop','visual');}
+function wardrobe(){WARD=true;preview={};openScreen('shop','visual');}
 const MENUS={sleep:()=>openPanel('Sua cama','Dormir recupera a energia e salva o jogo.',[
   {l:'Dormir até de manhã',sub:'Pula a noite: energia cheia, acorda às 7h',main:1,fn:()=>{let d=Math.floor(S.mins/1440)*1440+420;if(d<=S.mins+60)d+=1440;S.mins=d;S.energy=100;S.food=clamp(S.food-20);if(S.items.includes('bed2'))S.fun=clamp(S.fun+10);fade=1.4;save();toast('Bom dia! Jogo salvo.');}},
   {l:'Tirar um cochilo',sub:'2 horas, +30 de energia',fn:()=>{S.mins+=120;S.energy=clamp(S.energy+30);fade=.8;save();toast('Que soneca boa!');}}])};
@@ -1328,9 +1340,10 @@ const DEFAULT_C=[WALL(1,5.4,0),WALL(3,5.4,0),WALL(6.6,5.4,0),WALL(7.6,1,1),WALL(
 const OLDITEM={game:'games',guitar:'guitarra',aqua:'aquario',rug:'tapete',plant:'planta',art:'quadro'};
 function defaultPlot(key){const R2=rooms[key];if(!R2)return;const w=R2.w,d=R2.d,bx=Math.min(7.5,Math.floor(w*.45)),bz=Math.min(6,Math.floor(d*.45)),list=[];
   for(let x=1;x<bx-.6;x+=2)list.push(WALL(x,bz,0));list.push(WALL(bx-.5,bz,0,1));for(let z=1;z<bz-1;z+=2)list.push(WALL(bx,z,1));
-  list.push({t:'cama',c:3,x:Math.min(bx-1.4,2),z:1.3,r:0},{t:'sofa',c:5,x:w-1.5,z:d-4,r:3},{t:'geladeira',c:0,x:w-.5,z:.45,r:0});
+  list.push({t:'armario',c:2,x:Math.min(bx-1,4.2),z:.4,r:0},{t:'cama',c:3,x:Math.min(bx-1.4,2),z:1.3,r:0},{t:'sofa',c:5,x:w-1.5,z:d-4,r:3},{t:'geladeira',c:0,x:w-.5,z:.45,r:0});
   for(const rec of list){if(!canPlace(key,CATI[rec.t],rec.x,rec.z,rec.r,0)||rec.t==='parede'||rec.t==='parede1'){placeDecor(key,rec);(S.decor[key]=S.decor[key]||[]).push(rec);}}}
 function loadOwnership(){for(const q of plots){const o=S.plots[q.id];if(o&&o.m!=null)ensurePlotRoom(q);drawPlot(q);}for(const key in S.decor){if(!rooms[key])continue;(S.decor[key]||[]).forEach(r=>placeDecor(key,r));}
+  if(!S.wardV){S.wardV=1;for(const key in S.decor){if(!rooms[key]||!(key==='C'||/^P\d/.test(key)))continue;if(!(S.decor[key]||[]).some(r=>r.t==='armario'))addDecorTo(key,'armario',2);}}
   if(!S.decorV2){S.decorV2=1;const mine=S.decor.C||[];S.decor.C=[];for(const o of(decorRT.C||[]).slice())removeDecor('C',o);
     for(const r of DEFAULT_C){const rec=Object.assign({y:0},r);if(S.items.includes('bed2')&&rec.t==='cama')rec.c=3;placeDecor('C',rec);S.decor.C.push(rec);}
     for(const r of mine)if(!canPlace('C',CATI[r.t]||CATI.cubo,r.x,r.z,r.r,r.y||0)){placeDecor('C',r);S.decor.C.push(r);}
@@ -1347,7 +1360,7 @@ function goPage(i){i=Math.max(0,Math.min(2,i));pager.scrollTo({left:i*pager.clie
 document.querySelectorAll('.tabs button').forEach((b,j)=>b.onclick=()=>goPage(j));
 pager.addEventListener('scroll',()=>{const w=Math.max(1,pager.clientWidth);tabsOn(Math.round(pager.scrollLeft/w));clearTimeout(pgT);pgT=setTimeout(()=>{const j=Math.round(pager.scrollLeft/w);pgIdx=j;if(j===0&&!$('screen').hidden)closeScreen();},180);});
 addEventListener('resize',()=>{if(!$('screen').hidden)pager.scrollLeft=pgIdx*pager.clientWidth;});
-$('shopBtn').onclick=()=>openScreen('shop');$('cfgBtn').onclick=()=>openScreen('cfg');
+$('shopBtn').onclick=()=>{WARD=false;openScreen('shop');};$('cfgBtn').onclick=()=>openScreen('cfg');
 function shopItems(){
   if(shopCat==='carros')return CARS.slice(0,3).map((c,i)=>({mk:()=>makeCar(c),key:'car'+i,n:c.n,d:c.d+' · velocidade '+c.spd,c:c.c,p:c.price,own:S.car&&S.car.model===i,on:S.car&&S.car.model===i,buy:()=>{const atV=S.inside==='V',p=atV?placeOf('V'):home;if(S.inCar){S.inCar=false;}S.car={model:i,x:p.x+5,z:p.z+3.5,a:Math.PI/2};parkCar();buildCar();toast(c.n+' comprado! Está estacionado em frente '+(atV?'à Concessionária.':'à sua casa.'));complete('car');if(i===2)complete('sport');}}));
   if(shopCat==='casa'){const hk=S.homeKey&&rooms[S.homeKey]?S.homeKey:'C';return CAT.filter(c=>c.k==='acess').map(it=>({mk:()=>{const g=new THREE.Group();it.b(g,PAL[7]);return g;},key:'dec'+it.id,n:it.n,d:(it.act?it.act[0]+'. ':'')+'Chega na sua casa principal. Use Reformar para mudar de lugar ou vender.',c:PAL[7],p:it.p,
@@ -1560,6 +1573,7 @@ let shake=0,warned={},tick=0,saveT=0,hintT=0,camYaw=0,crashT=0,last=performance.
 const v3=new THREE.Vector3(),camTarget=new THREE.Vector3(),lookT=new THREE.Vector3();
 const SKY_D=new THREE.Color('#8fd3ff'),SKY_N=new THREE.Color('#0b1030'),SKY_S=new THREE.Color('#ff9e6b'),skyC=new THREE.Color();
 function snapCam(){updateCam(1,true);}
+const steerK=v=>{const a=Math.abs(v);return 2.3*Math.min(1,a/2.5+.3)/(1+a/14);};
 function update(dt){tick+=dt;
   let jx=0,jy=0;if(keys.arrowleft||keys.a)jx--;if(keys.arrowright||keys.d)jx++;if(keys.arrowup||keys.w)jy--;if(keys.arrowdown||keys.s)jy++;
   if(joy){jx+=joy.x;jy+=joy.y;}
@@ -1569,15 +1583,15 @@ function update(dt){tick+=dt;
   const len=Math.min(1,Math.hypot(jx,jy));
   const car=S.inCar?CARS[S.car.model]:null,crouch=!car&&S.crouch,running=!car&&!crouch&&(runOn||keys.shift);
   const wet=!car&&!S.inside&&inWater(S.x,S.z);if(wet!==S.wet){S.wet=wet;if(wet){splash(S.x,S.z,14);ripple(S.x,S.z,1);sfx('splash');if(!S.swamOnce){S.swamOnce=1;toast('Você está nadando! Saia pela borda do lago.');}}else{S.crouch=false;}}
-  let spd=car?car.spd:wet?1.7:crouch?1.8:running?7:3.6;if(CARRY&&!car)spd*=CARRY.kind==='prop'?(CARRY.q.t==='bin'?.75:.85):Math.max(.4,1-CARRY.it.w*CARRY.it.d*CARRY.it.h*.18);if(S.food<15||S.energy<15)spd*=.6;
+  let spd=car?car.spd*.85:wet?1.7:crouch?1.8:running?7:3.6;if(CARRY&&!car)spd*=CARRY.kind==='prop'?(CARRY.q.t==='bin'?.75:.85):Math.max(.4,1-CARRY.it.w*CARRY.it.d*CARRY.it.h*.18);if(S.food<15||S.energy<15)spd*=.6;
   let target=0;const oldA=S.a;
   if(S.view==='top'){if(len>.12){const d=wrapA(Math.atan2(jx,jy)-S.a),rate=car?3.4:16;S.a+=Math.sign(d)*Math.min(Math.abs(d),rate*dt);target=len*spd*(car?Math.max(0,Math.cos(d)):1);}else if(S.auto&&!S.sit)target=spd*(car?.7:1);}
   else if(S.view==='third'&&!car){if(len>.12){const fx=Math.sin(camYaw),fz=Math.cos(camYaw),mx=fx*(-jy)-Math.cos(camYaw)*jx,mz=fz*(-jy)+Math.sin(camYaw)*jx,d=wrapA(Math.atan2(mx,mz)-S.a);
       S.a+=Math.sign(d)*Math.min(Math.abs(d),9*cfg.turn*dt);target=len*spd;}else if(S.auto&&!S.sit)target=spd;}
   else if(S.view!=='orbit'){const back=jy>.35;let thr=len<.12?0:back?-jy*.5:Math.max(-jy,len*.85);if(len<.12&&S.auto&&!S.sit)thr=car?.7:1;
-    S.a-=jx*(car?1.9:2.6)*cfg.turn*dt*(back&&car?-1:1)*(car?Math.min(1,Math.abs(S.v)/3+.25):1);target=thr*spd;}
+    S.a-=jx*(car?steerK(S.v):2.6)*cfg.turn*dt*(back&&car?-1:1);target=thr*spd;}
   else if(S.auto&&!S.sit)target=spd*(car?.7:1);
-  if(car&&(S.gas||S.brake||S.cruise||S.stL||S.stR)){if(!S.gas&&!S.brake&&!S.cruise)target=Math.abs(jy)>.1?-jy*spd*(jy>0?.4:1):S.v*.99;S.a=oldA-jx*1.9*cfg.turn*dt*Math.min(1,Math.abs(S.v)/3+.25)*(S.v<0?-1:1);
+  if(car&&(S.gas||S.brake||S.cruise||S.stL||S.stR)){if(!S.gas&&!S.brake&&!S.cruise)target=Math.abs(jy)>.1?-jy*spd*(jy>0?.4:1):S.v*.99;S.a=oldA-jx*steerK(S.v)*cfg.turn*dt*(S.v<0?-1:1);
     if(S.brake){if(S.v>.3)target=0;else{S.brT=(S.brT||0)+dt;target=S.brT>.5?-spd*.35:0;}if(S.cruise){S.cruise=false;updDrive();}}else S.brT=0;
     if(S.gas)target=spd;else if(!S.brake&&S.cruise)target=S.cruiseV;if(S.gas&&S.cruise)S.cruiseV=Math.max(S.v,3);}
   if(car){const ax=Math.abs(Math.sin(S.a))>Math.abs(Math.cos(S.a)),lx=S.x%P,lz=S.z%P,onRoad=ax?lz<6:lx<6,dir=ax?Math.sign(Math.sin(S.a)):Math.sign(Math.cos(S.a));
@@ -1587,12 +1601,14 @@ function update(dt){tick+=dt;
       for(const w of walkers)if(chk(w.x,w.z,6,1.6)){target=Math.min(target,0);break;}for(const n of npcs)if(chk(n.x,n.z,7,1.6)){target=Math.min(target,0);break;}}
     if(onRoad&&S.prevSD!=null&&S.prevSD>=0&&sd<0&&sd>-3&&st==='r'&&S.v>2&&!(S.fineT>0)){S.money=Math.max(0,S.money-10);S.fineT=5;toast('Multa! Você passou no sinal vermelho. -$10');sfx('bump');}
     S.prevSD=sd;S.fineT=(S.fineT||0)-dt;}else S.prevSD=null;
+  if(car&&Math.abs(jx)<.08&&Math.abs(S.v)>1.5&&S.view!=='top'){const q=Math.round(S.a/(Math.PI/2))*(Math.PI/2),dd=wrapA(q-S.a);if(Math.abs(dd)<.45)S.a+=dd*Math.min(1,dt*2.2);}
   const stuck=car&&carBlocked(S.x,S.z,oldA);if(car&&!stuck&&carBlocked(S.x,S.z,S.a))S.a=oldA;
   if(car){const pushing=len>.2||S.auto||S.gas||S.cruise,moved=Math.hypot(S.x-(S.lx||S.x),S.z-(S.lz||S.z));S.lx=S.x;S.lz=S.z;if(pushing&&moved<.004)S.stuckT=(S.stuckT||0)+dt;else S.stuckT=0;
     if(S.stuckT>2.2){S.stuckT=0;unstickCar();}}
   S.v+=(target-S.v)*Math.min(1,dt*(car?(S.brake||target<S.v-1?4.5:2.6):12));
   const dx=Math.sin(S.a)*S.v*dt,dz=Math.cos(S.a)*S.v*dt;let hit=0;
-  const bl=(x,z)=>{if(car)return !stuck&&carBlocked(x,z,S.a);if(blocked(x,z,.4,S.jy))return true;if(!S.inside&&roadLegal(S.x,S.z)&&!roadLegal(x,z)){if(!(S.cwT>0)){toast('Atravesse só na faixa de pedestre.');S.cwT=4;}return true;}return false;};S.cwT=(S.cwT||0)-dt;
+  const bl=(x,z)=>{if(car)return !stuck&&carBlocked(x,z,S.a);if(blocked(x,z,.4,S.jy))return true;return false;};S.cwT=(S.cwT||0)-dt;
+  if(!car&&!S.inside&&!roadLegal(S.x,S.z)&&!(S.cwT>0)){for(const n of npcs){const rx=S.x-n.x,rz=S.z-n.z,f=rx*Math.sin(n.a)+rz*Math.cos(n.a);if(f>0&&f<9&&Math.abs(rx*Math.cos(n.a)-rz*Math.sin(n.a))<2&&n.v>1.5){S.money=Math.max(0,S.money-5);S.cwT=8;toast('Multa: atravessou fora da faixa na frente de um carro! -$5');sfx('bump');break;}}}
   if(!bl(S.x+dx,S.z))S.x+=dx;else hit=1;if(!bl(S.x,S.z+dz))S.z+=dz;else hit=1;
   if(hit&&car){const imp=Math.abs(S.v);let nb=null,nd=3.6;for(const n of npcs){const d=Math.hypot(n.x-S.x,n.z-S.z);if(d<nd){nd=d;nb=n;}}
     if(nb&&imp>1.5){const nx=(nb.x-S.x)/(nd||1),nz=(nb.z-S.z)/(nd||1);nb.bump={vx:nx*imp*.75+Math.sin(S.a)*imp*.3,vz:nz*imp*.75+Math.cos(S.a)*imp*.3,spin:(Math.random()<.5?-1:1)*imp*.35,t:2.4};nb.v=0;}
