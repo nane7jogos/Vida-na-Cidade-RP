@@ -447,6 +447,8 @@ const props=[];
     const x=side<2?L.x+9+(rnd()-.5)*3:bx*P+(side===2?6.9:29.1),z=side<2?bz*P+(side===0?6.9:29.1):L.z+9+(rnd()-.5)*3;
     const m=new THREE.Mesh(geo[t],VC);m.castShadow=true;m.rotation.order='YXZ';m.position.set(x,.2,z);world.add(m);props.push({t,m,r:TY[t].r,x,z,hx:x,hz:z,vx:0,vz:0,yaw:rnd()*6,tilt:0,fall:false,fd:0,spin:0,away:0});}}
 const PROPN={cone:'o cone',bin:'a lixeira',box:'a caixa'};
+/* item da penalidade que cai na rua (onde não se pode andar) vai para o ponto de calçada mais perto */
+function curbPt(x,z,r){for(let d=.5;d<=12;d+=.5)for(const [ox,oz] of [[d,0],[-d,0],[0,d],[0,-d],[d,d],[-d,d],[d,-d],[-d,-d]]){const px=x+ox,pz=z+oz;if(roadLegal(px,pz)&&!(px%P<6&&pz%P<6)&&!blocked(px,pz,r))return{x:px,z:pz};}return null;}
 function hitProp(q,cx,cz,R,vx,vz,mass,byP){if(q.held)return false;const dx=q.x-cx,dz=q.z-cz,d=Math.hypot(dx,dz);if(d>=R+q.r||d<1e-4)return false;const nx=dx/d,nz=dz/d,pen=R+q.r-d;q.x+=nx*pen;q.z+=nz*pen;
   const rel=vx*nx+vz*nz;if(rel>0){q.vx+=nx*rel*1.25*mass+vx*.25;q.vz+=nz*rel*1.25*mass+vz*.25;q.spin+=(Math.random()-.5)*rel;if(!q.fall&&rel>(mass>1?2.2:4.5)){q.fall=true;q.fd=Math.atan2(nx,nz);sfx('bump');if(byP&&!q.pen){q.pen=true;S.money=Math.max(0,S.money-10);toast('Você derrubou '+PROPN[q.t]+'! -$10. Pegue e recoloque no lugar para continuar.');}}}return true;}
 let CARRY=null;const penRing=new THREE.Mesh(new THREE.TorusGeometry(.8,.09,8,30).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:'#ffc947'}));penRing.visible=false;world.add(penRing);
@@ -478,6 +480,7 @@ function propPhys(dt){if(S.inside)return;const car=S.inCar,fx=Math.sin(S.a),fz=M
       for(const s2 of solids){if(q.x+q.r<s2[0]||q.x-q.r>s2[2]||q.z+q.r<s2[1]||q.z-q.r>s2[3])continue;const cx=Math.max(s2[0],Math.min(q.x,s2[2])),cz=Math.max(s2[1],Math.min(q.z,s2[3])),dx=q.x-cx,dz=q.z-cz,d=Math.hypot(dx,dz)||.001;
         if(d<q.r){const nx=dx/d,nz=dz/d;q.x=cx+nx*q.r;q.z=cz+nz*q.r;const r=q.vx*nx+q.vz*nz;if(r<0){q.vx-=1.5*r*nx;q.vz-=1.5*r*nz;}}}}
     if(q.fall)q.tilt+=(Math.PI/2-q.tilt)*Math.min(1,dt*7);
+    if(q.pen&&!S.inside&&Math.hypot(q.vx,q.vz)<.05&&!roadLegal(q.x,q.z)){const c=curbPt(q.x,q.z,q.r);if(c){q.x=c.x;q.z=c.z;q.vx=q.vz=0;q.m.position.set(q.x,groundY(q.x,q.z)+Math.sin(q.tilt)*q.r*.85,q.z);toast(PROPN[q.t][0].toUpperCase()+PROPN[q.t].slice(1)+' caiu na rua e foi parar na calçada. Pegue lá!');}}
     if(!q.pen&&(q.fall||Math.hypot(q.x-q.hx,q.z-q.hz)>.5)&&far){q.away+=dt;if(q.away>12){q.x=q.hx;q.z=q.hz;q.vx=q.vz=0;q.fall=false;q.tilt=0;q.away=0;}}else q.away=0;
     if(!far||sp>.01){q.m.position.set(q.x,groundY(q.x,q.z)+Math.sin(q.tilt)*q.r*.85,q.z);q.m.rotation.set(q.tilt,q.fall?q.fd:q.yaw,0);}}}
 
