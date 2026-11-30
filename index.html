@@ -643,7 +643,15 @@ const fresh=()=>({money:30,mins:8*60,food:80,energy:90,fun:70,outfit:0,outfits:[
 let S=fresh(),saved=null,job=null;S.v=0;S.jy=0;S.jv=0;
 try{saved=JSON.parse(localStorage.getItem('vidaCidadeRP')||'null')}catch(e){}
 let started=false;
-const save=()=>{if(!started)return;try{localStorage.setItem('vidaCidadeRP',JSON.stringify(S))}catch(e){}};
+const save=()=>{if(!started)return;try{localStorage.setItem('vidaCidadeRP',JSON.stringify(S))}catch(e){}try{cloudBk(false)}catch(e){}};
+/* cópia na nuvem com código de recuperação (só no site/app, não no link do Claude) */
+const BKA='ABCDEFGHJKMNPQRSTUVWXYZ23456789',BKDB='https://quick-duel-b29fe-default-rtdb.firebaseio.com/rooms/salvo-vc-';
+const bkFora=()=>location.protocol==='https:'&&!/claude/.test(location.hostname)&&!(window.claude&&window.claude.use);
+function bkCode(){let c='';try{c=localStorage.getItem('vidaCidadeRPBk')||''}catch(e){}if(!/^[A-Z2-9]{8}$/.test(c)){c='';for(let k=0;k<8;k++)c+=BKA[Math.random()*BKA.length|0];try{localStorage.setItem('vidaCidadeRPBk',c)}catch(e){}}return c}
+let bkLast=0,bkBusy=false;
+function cloudBk(force){if(!bkFora()||!started||bkBusy||(!force&&Date.now()-bkLast<120000)||navigator.onLine===false)return;bkBusy=true;bkLast=Date.now();let d='';try{d=localStorage.getItem('vidaCidadeRP')||''}catch(e){}if(!d){bkBusy=false;return}
+  fetch(BKDB+bkCode().toLowerCase()+'/b.json',{method:'PUT',body:JSON.stringify({t:Date.now(),d})}).then(r=>{if(r.ok)try{localStorage.setItem('vidaCidadeRPBkT',''+Date.now())}catch(e){}}).catch(()=>{}).finally(()=>{bkBusy=false})}
+if(bkFora()){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudBk(true)});setInterval(()=>cloudBk(false),60000);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});addEventListener('pagehide',save);addEventListener('beforeunload',save);
 const SKINS=['#ffdbac','#f1c27d','#e0ac69','#c68642','#8d5524'],HAIRS=['#2b1d14','#5a3a22','#d9b26f','#111111','#e06a2b','#c43b6e'],HAIRN=['Castanho escuro','Castanho','Loiro','Preto','Ruivo','Rosa'];
 function makeAvatar(L){const girl=L.g==='girl',g=new THREE.Group(),sk=L.skin,hr=L.hair;
@@ -931,6 +939,10 @@ function renderCfg(){const b=$('cfgBody');b.innerHTML=`<h2>Configuração</h2><p
     <label>Olhar arrastando o lado direito da tela (1ª e 3ª pessoa) <input type="checkbox" id="sLook"></label><label>Velocidade para virar <input type="range" id="sTurn" min="0.5" max="2" step="0.1"></label><div class="btns"><button id="sFull">Tela cheia</button></div><p>Funciona com o celular em pé ou deitado: é só girar.</p></div>
   <div class="set"><h3>Gráficos</h3><div class="btns"><button id="gHi">Bonitos</button><button id="gLo">Leves</button></div><p>Leve desliga as sombras e deixa o jogo mais rápido em celulares.</p></div>
   <div class="set"><h3>Controles</h3><p>${coarse?'Arraste o dedo em qualquer parte da tela para andar. Arrastar pouco = caminhar, arrastar muito = andar rápido. Botão Correr liga e desliga a corrida.\nBotão de 3 partes: em cima pula, no meio anda sem parar (toque de novo para parar), embaixo agacha (toque de novo para levantar).\nDe cima: o personagem vai para onde você arrasta. 1ª e 3ª pessoa: para cima anda, para os lados vira.\nDeslize da borda direita da tela para abrir a Loja.':'Setas ou WASD: andar · Shift: correr · Espaço: pular\nX: agachar · Q: andar sem parar · E: ação · C: carro · V: câmera · H: ir para casa\nNas telas: setas esquerda/direita trocam de página · Esc: voltar ao jogo'}</p></div>
+  <div class="set" id="bkBox"><h3>Código de recuperação</h3><p>O jogo guarda uma cópia na internet sozinho. Anote este código: se trocar de celular ou o jogo for apagado, digite ele aqui para voltar tudo.</p>
+    <div id="bkCode" style="font-size:28px;font-weight:800;letter-spacing:3px;text-align:center;margin:6px 0">----</div><p id="bkMsg" style="text-align:center"></p>
+    <label>Recuperar <input id="bkIn" maxlength="9" placeholder="Código de 8 letras" style="flex:1;font:700 18px 'Baloo 2',sans-serif;padding:8px 10px;border-radius:12px;border:2px solid #e2dcef;text-transform:uppercase;min-width:0"></label>
+    <div class="btns"><button id="bkGet">Recuperar com o código</button><button id="bkNow">Fazer cópia agora</button></div></div>
   <div class="set"><h3>Progresso</h3><div class="btns"><button id="sSave">Salvar agora</button><button id="sReset">Recomeçar do zero</button></div><p>O jogo salva sozinho a cada 5 segundos e sempre que você sai.</p></div>`;
   const I=id=>b.querySelector('#'+id);
   b.querySelectorAll('[data-sz]').forEach(inp=>{const k=inp.dataset.sz,out=b.querySelector('[data-v="'+k+'"]');inp.value=cfg.sz[k];out.textContent=Math.round(cfg.sz[k]*100)+'%';inp.oninput=()=>{cfg.sz[k]=+inp.value;out.textContent=Math.round(cfg.sz[k]*100)+'%';applyCfg();saveCfg();};});
@@ -950,7 +962,15 @@ function renderCfg(){const b=$('cfgBody');b.innerHTML=`<h2>Configuração</h2><p
   I('sFull').onclick=()=>{try{const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen()).catch(()=>toast('Tela cheia não disponível aqui.'));}catch(e){toast('Tela cheia não disponível aqui.');}};
   const gq=()=>{I('gHi').className=cfg.high?'on':'';I('gLo').className=cfg.high?'':'on';};gq();
   const setQ=h=>{cfg.high=h;sun.castShadow=h;walkers.forEach(w=>w.m.traverse(o=>o.castShadow=h));saveCfg();resize();gq();};I('gHi').onclick=()=>setQ(true);I('gLo').onclick=()=>setQ(false);
-  I('sSave').onclick=()=>{save();toast('Jogo salvo!');};
+  I('sSave').onclick=()=>{save();cloudBk(true);toast('Jogo salvo!');};
+  if(!bkFora())I('bkBox').hidden=true;else{const c=bkCode();I('bkCode').textContent=c.slice(0,4)+'-'+c.slice(4);let t=0;try{t=+localStorage.getItem('vidaCidadeRPBkT')||0}catch(e){}
+    I('bkMsg').textContent=t?'Última cópia na nuvem: '+new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'A cópia é feita sozinha enquanto você joga.';
+    I('bkNow').onclick=()=>{if(!started){toast('Comece ou continue um jogo primeiro.');return;}save();cloudBk(true);toast('Fazendo a cópia na nuvem...');setTimeout(renderCfg,2500);};
+    I('bkGet').onclick=async()=>{const c=(I('bkIn').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==8){toast('O código tem 8 letras e números.');return;}
+      I('bkMsg').textContent='Procurando...';try{const r=await fetch(BKDB+c.toLowerCase()+'/b.json');const j=r.ok?await r.json():null,d=j&&JSON.parse(j.d||'null');
+        if(!d||typeof d.mins!=='number'){I('bkMsg').textContent='Não achei nada com esse código. Confira as letras.';return;}
+        openPanel('Recuperar progresso?','Achei um jogo do Dia '+(Math.floor(d.mins/1440)+1)+' com $'+d.money+'. O progresso deste aparelho será trocado por ele.',[{l:'Sim, recuperar',main:1,fn:()=>{try{localStorage.setItem('vidaCidadeRP',JSON.stringify(d));localStorage.setItem('vidaCidadeRPBk',c);}catch(e){}started=false;toast('Progresso recuperado!');setTimeout(()=>location.reload(),900);}}],'Cancelar');}
+      catch(e){I('bkMsg').textContent='Sem internet agora. Tente de novo.';}};}
   I('sReset').onclick=restartAsk;}
 
 /* ---------- controles ---------- */

@@ -11,5 +11,7 @@ Todos os jogos da conta Nane7jogos ficam no mesmo endereço (nane7jogos.github.i
 5. Prefixos em uso nos outros jogos: Quick Duel = `qgd-` | SeteCraft = `setecraft`, `ilhaCfg`, `ilhaLenhador3d` (cache `setecraft-`) | Parkour STAR = `pulapula3d` (cache `parkourstar-`, banco `parkourstar-musica`). Este jogo: `vidaCidadeRP`, `vcrpCfg`, cache `vidacidaderp-`.
 6. Ao desinstalar um app, nunca marcar "apagar dados" (apaga o progresso de todos os jogos).
 
+7. Cópia na nuvem: código de recuperação de 8 letras em `vidaCidadeRPBk` (horário da última cópia em `vidaCidadeRPBkT`). O jogo envia sozinho o save para o Firebase `quick-duel-b29fe`, caminho `rooms/salvo-vc-<código>/b.json` (só fora do Claude). Recuperar = digitar o código em Config.
+
 Arquivos: `index.html` (o jogo inteiro), `sw.js`, `manifest.webmanifest`, ícones `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`.
 Para atualizar: substituir `index.html` (e os outros só se mudarem). Se mudar `sw.js`, trocar o número em `CACHE` (v1, v2...).
