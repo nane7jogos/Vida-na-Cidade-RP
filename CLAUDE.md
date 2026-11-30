@@ -6,12 +6,14 @@ Todos os jogos da conta Nane7jogos ficam no mesmo endereço (nane7jogos.github.i
 
 1. Este jogo fica só neste repositório. O manifesto usa `start_url` e `scope` = `"./"`.
 2. O service worker (`sw.js`) cuida só deste jogo: cache com prefixo `vidacidaderp-`; no `activate` apaga SÓ caches com esse prefixo. Nunca intercepta arquivos de outros jogos.
-3. Saves no localStorage com prefixo deste jogo: `vidaCidadeRP` (progresso) e `vcrpCfg` (configurações). Nunca usar `localStorage.clear()` e nunca apagar dados de outro jogo.
+3. Saves no localStorage com prefixo deste jogo: `vidaCidadeRP` (progresso do modo sozinha), `vidaCidadeRPon` (progresso do modo com amigos), `vidaCidadeRPId` (id da jogadora no online), `vidaCidadeRPSala` (código da cidade online) e `vcrpCfg` (configurações). Nunca usar `localStorage.clear()` e nunca apagar dados de outro jogo.
 4. Atualizar NUNCA pode exigir desinstalar: os arquivos do jogo são buscados na rede primeiro (`cache: 'no-cache'`, `updateViaCache: 'none'`). Save antigo sempre é convertido (o jogo faz `Object.assign(fresh(), salvo)`), nunca apagado.
-5. Prefixos em uso nos outros jogos: Quick Duel = `qgd-` | SeteCraft = `setecraft`, `ilhaCfg`, `ilhaLenhador3d` (cache `setecraft-`) | Parkour STAR = `pulapula3d` (cache `parkourstar-`, banco `parkourstar-musica`). Este jogo: `vidaCidadeRP`, `vcrpCfg`, cache `vidacidaderp-`.
+5. Prefixos em uso nos outros jogos: Quick Duel = `qgd-` | SeteCraft = `setecraft`, `ilhaCfg`, `ilhaLenhador3d` (cache `setecraft-`) | Parkour STAR = `pulapula3d` (cache `parkourstar-`, banco `parkourstar-musica`). Este jogo: `vidaCidadeRP*` (`vidaCidadeRP`, `vidaCidadeRPon`, `vidaCidadeRPId`, `vidaCidadeRPSala`, `vidaCidadeRPBk`, `vidaCidadeRPBkT`), `vcrpCfg`, cache `vidacidaderp-`.
 6. Ao desinstalar um app, nunca marcar "apagar dados" (apaga o progresso de todos os jogos).
 
 7. Cópia na nuvem: código de recuperação de 8 letras em `vidaCidadeRPBk` (horário da última cópia em `vidaCidadeRPBkT`). O jogo envia sozinho o save para o Firebase `quick-duel-b29fe`, caminho `rooms/salvo-vc-<código>/b.json` (só fora do Claude). Recuperar = digitar o código em Config.
 
 Arquivos: `index.html` (o jogo inteiro), `sw.js`, `manifest.webmanifest`, ícones `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`.
 Para atualizar: substituir `index.html` (e os outros só se mudarem). Se mudar `sw.js`, trocar o número em `CACHE` (v1, v2...).
+
+8. Jogo com amigos (até 6): presença em tempo real no Firebase `quick-duel-b29fe`, caminho `rooms/vcrp-<código da cidade>/p/<id>` (só fora do Claude). A cópia na nuvem guarda os dois modos (`d` = sozinha, `d2` = com amigos).
