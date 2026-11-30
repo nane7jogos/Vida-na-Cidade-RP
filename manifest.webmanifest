@@ -1,0 +1,33 @@
+{
+ "id": "./",
+ "name": "Vida na Cidade RP",
+ "short_name": "Vida na Cidade",
+ "description": "Jogo de vida na cidade em 3D: trabalhe, dirija, compre casas e se divirta.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "any",
+ "background_color": "#1b1f3b",
+ "theme_color": "#1b1f3b",
+ "lang": "pt-BR",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+# Vida na Cidade RP — regras do repositório (Nane7jogos)
+
+Jogo da filha de 13 anos. Site: https://nane7jogos.github.io/Vida-na-Cidade-RP/
+
+Todos os jogos da conta Nane7jogos ficam no mesmo endereço (nane7jogos.github.io) e dividem o mesmo armazenamento do celular. Antes de mexer, siga:
+
+1. Este jogo fica só neste repositório. O manifesto usa `start_url` e `scope` = `"./"`.
+2. O service worker (`sw.js`) cuida só deste jogo: cache com prefixo `vidacidaderp-`; no `activate` apaga SÓ caches com esse prefixo. Nunca intercepta arquivos de outros jogos.
+3. Saves no localStorage com prefixo deste jogo: `vidaCidadeRP` (progresso) e `vcrpCfg` (configurações). Nunca usar `localStorage.clear()` e nunca apagar dados de outro jogo.
+4. Atualizar NUNCA pode exigir desinstalar: os arquivos do jogo são buscados na rede primeiro (`cache: 'no-cache'`, `updateViaCache: 'none'`). Save antigo sempre é convertido (o jogo faz `Object.assign(fresh(), salvo)`), nunca apagado.
+5. Prefixos em uso nos outros jogos: Quick Duel = `qgd-` | SeteCraft = `setecraft`, `ilhaCfg`, `ilhaLenhador3d` (cache `setecraft-`) | Parkour STAR = `pulapula3d` (cache `parkourstar-`, banco `parkourstar-musica`). Este jogo: `vidaCidadeRP`, `vcrpCfg`, cache `vidacidaderp-`.
+6. Ao desinstalar um app, nunca marcar "apagar dados" (apaga o progresso de todos os jogos).
+
+Arquivos: `index.html` (o jogo inteiro), `sw.js`, `manifest.webmanifest`, ícones `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`.
+Para atualizar: substituir `index.html` (e os outros só se mudarem). Se mudar `sw.js`, trocar o número em `CACHE` (v1, v2...).
