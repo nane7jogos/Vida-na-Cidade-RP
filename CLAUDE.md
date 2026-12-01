@@ -18,3 +18,5 @@ Arquivos: `index.html` (o jogo inteiro), `sw.js`, `manifest.webmanifest`, ícone
 Para atualizar: substituir `index.html` (e os outros só se mudarem). Se mudar `sw.js`, trocar o número em `CACHE` (v1, v2...).
 
 8. Jogo com amigos (até 6): presença em tempo real no Firebase `quick-duel-b29fe`, caminho `rooms/vcrp-<código da cidade>/p/<id>` (só fora do Claude). A cópia na nuvem guarda os dois modos (`d` = sozinha, `d2` = com amigos).
+
+9. **Para criar jogo novo ou resolver problema de instalação, ler o `NOVO-JOGO.md` do repositório do site: https://github.com/nane7jogos/nane7jogos.github.io/blob/main/NOVO-JOGO.md**
