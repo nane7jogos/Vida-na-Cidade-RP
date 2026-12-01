@@ -10,6 +10,7 @@ Todos os jogos da conta Nane7jogos ficam no mesmo endereço (nane7jogos.github.i
 4. Atualizar NUNCA pode exigir desinstalar: os arquivos do jogo são buscados na rede primeiro (`cache: 'no-cache'`, `updateViaCache: 'none'`). Save antigo sempre é convertido (o jogo faz `Object.assign(fresh(), salvo)`), nunca apagado.
 5. Prefixos em uso nos outros jogos: Quick Duel = `qgd-` | SeteCraft = `setecraft`, `ilhaCfg`, `ilhaLenhador3d` (cache `setecraft-`) | Parkour STAR = `pulapula3d` (cache `parkourstar-`, banco `parkourstar-musica`). Este jogo: `vidaCidadeRP*` (`vidaCidadeRP`, `vidaCidadeRPon`, `vidaCidadeRPId`, `vidaCidadeRPSala`, `vidaCidadeRPBk`, `vidaCidadeRPBkT`), `vcrpCfg`, cache `vidacidaderp-`.
 6. Ao desinstalar um app, nunca marcar "apagar dados" (apaga o progresso de todos os jogos).
+6b. O `id` do manifesto é único por jogo e começa com `/` (ex.: `"/setecraft/"`). Com `"./"` o Chrome lê o id a partir da raiz do site e confunde os apps. Este jogo ainda usa `"./"` (igual ao Parkour STAR); trocar para `"/Vida-na-Cidade-RP/"` só com a combinação da Marilane, porque para valer é preciso reinstalar o app (sem marcar "apagar dados").
 
 7. Cópia na nuvem: código de recuperação de 8 letras em `vidaCidadeRPBk` (horário da última cópia em `vidaCidadeRPBkT`). O jogo envia sozinho o save para o Firebase `quick-duel-b29fe`, caminho `rooms/salvo-vc-<código>/b.json` (só fora do Claude). Recuperar = digitar o código em Config.
 
