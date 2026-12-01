@@ -192,14 +192,14 @@ body.layout #c{filter:brightness(.55)}
 #drivePad .steer{display:flex;gap:calc(8px*var(--k,1))}#drivePad .steer button{flex:1;background:#5b8cff;font-size:calc(20px*var(--k,1))}#dGas{background:#22b573}#dBrake{background:#e8452c}#dCruise{background:#1b1f3b;min-height:calc(46px*var(--k,1))!important;font-size:calc(13px*var(--k,1))!important}#dCruise.on{background:#ffc21a;color:#1b1f3b}
 #drivePad button.press{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
 body.layout #drivePad[hidden]{display:flex!important}
-#cInst[hidden],#instBox [hidden]{display:none!important}
+#cInst[hidden],#instBox [hidden],#netBtn[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="fade"></div>
 <div id="hud">
-  <div class="row"><span id="money">$30</span><span id="clock">Dia 1 · 08:00</span><button class="hudbtn" id="shopBtn">Loja</button><button class="hudbtn" id="cfgBtn">Config</button><button class="hudbtn" id="hudMin" aria-label="Minimizar painel">–</button></div>
+  <div class="row"><span id="money">$30</span><span id="clock">Dia 1 · 08:00</span><button class="hudbtn" id="shopBtn">Loja</button><button class="hudbtn" id="cfgBtn">Config</button><button class="hudbtn" id="exitBtn">Sair</button><button class="hudbtn" id="hudMin" aria-label="Minimizar painel">–</button></div>
   <div class="body">
     <div class="bar">Comida<i><b id="bFood" style="background:#ff9f1c"></b></i></div>
     <div class="bar">Energia<i><b id="bEnergy" style="background:#3fa7ff"></b></i></div>
@@ -208,7 +208,7 @@ body.layout #drivePad[hidden]{display:flex!important}
     <div id="job"></div>
   </div>
 </div>
-<div id="mapBox"><canvas id="mm" width="220" height="220"></canvas><div class="mbtns"><button class="hudbtn" id="lockBtn" aria-label="Trancar a casa">🔒</button><button class="hudbtn" id="mapMin">Mapa –</button></div></div>
+<div id="mapBox"><canvas id="mm" width="220" height="220"></canvas><div class="mbtns"><button class="hudbtn" id="netBtn" hidden>🌐</button><button class="hudbtn" id="lockBtn" aria-label="Trancar a casa">🔒</button><button class="hudbtn" id="mapMin">Mapa –</button></div></div>
 <div id="where"></div>
 <div id="pen" hidden></div>
 <button id="wideBtn">Abrir tela</button>
@@ -1527,6 +1527,17 @@ $('runBtn').onclick=()=>{runOn=!runOn;$('runBtn').classList.toggle('on',runOn);$
 $('hudMin').onclick=()=>{cfg.hudMin=!cfg.hudMin;applyCfg();saveCfg();};
 $('mapMin').onclick=()=>{cfg.mapMin=!cfg.mapMin;applyCfg();saveCfg();};
 $('vwX').onclick=closeViewer;
+$('exitBtn').onclick=()=>openPanel('Sair do jogo?','Seu progresso já está salvo.',[{l:'Voltar ao menu inicial',sub:'Para escolher o modo ou trocar de jogo',main:1,fn:()=>{save();if(MODE==='multi')netStop();started=false;location.reload();}},
+  {l:'Fechar o jogo',sub:'Salva e fecha',fn:()=>{save();if(MODE==='multi')netStop();try{window.close();}catch(e){}setTimeout(()=>toast('Para fechar de vez: abra os recentes e arraste o jogo para cima.'),500);}}],'Continuar jogando');
+function netLabel(){if(NET.status==='claude')return'Aqui no Claude o online não funciona. Abra o jogo pelo app (o ícone do jogo no celular).';if(NET.status==='cheia')return'A cidade está cheia (6 pessoas).';
+  if(!NET.es)return'Sem conexão agora. Confira a internet e toque em Conectar de novo.';const a=netActive();return NET.status==='on'?'Conectada! Online agora: '+(a.length+1)+' de 6 · '+[S.name||'Você'].concat(a.map(([i,P])=>P.d.n||'Jogador')).join(', '):'Conectando...';}
+function updNetBtn(){const b=$('netBtn');b.hidden=MODE!=='multi';if(b.hidden)return;b.textContent=NET.status==='on'&&NET.es?'🌐 '+(netActive().length+1)+'/6':NET.status==='claude'?'🌐 sem online':'🌐 desligado';}
+setInterval(()=>{try{updNetBtn()}catch(e){}},1500);
+function netPanel(){openPanel('Jogar com amigos','Código desta cidade: '+roomCode()+'\n\nPara jogarem juntas, as duas precisam estar no modo "Jogar com amigos" e na MESMA cidade: uma manda o código, a outra toca em "Entrar na cidade de outra pessoa" e digita.\n\n'+netLabel(),[
+  {l:'Mandar meu código',sub:'Por WhatsApp ou mensagem',main:1,fn:()=>{const t='Vem jogar comigo no Vida na Cidade RP! Modo "Jogar com amigos", código da cidade: '+roomCode()+'\nhttps://nane7jogos.github.io/Vida-na-Cidade-RP/';if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t);toast('Código copiado!');}catch(e){toast('Código: '+roomCode());}}}},
+  {l:'Entrar na cidade de outra pessoa',sub:'Digite o código que ela mandou',fn:()=>{let c='';try{c=(prompt('Código da cidade (6 letras e números):','')||'');}catch(e){}c=c.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-Z2-9]{6}$/.test(c)){if(c)toast('O código tem 6 letras e números.');return;}netStop();lsSet('vidaCidadeRPSala',c);netStart();toast('Entrando na cidade '+c+'...');}},
+  {l:'Conectar de novo',fn:()=>{netStop();NET.full=false;netStart();toast('Conectando...');}}],'Fechar');}
+$('netBtn').onclick=netPanel;
 function updLock(){$('lockBtn').textContent=S.locked!==false?'🔒 Casa trancada':'🔓 Casa aberta';}
 $('lockBtn').onclick=()=>{S.locked=S.locked===false;updLock();save();toast(S.locked?'Casa trancada 🔒 Só você entra.':'Casa destrancada 🔓 Quem joga com você pode visitar.');};
 $('mm').onclick=()=>$('mapBox').classList.toggle('big');
@@ -1832,7 +1843,6 @@ showStart();
 requestAnimationFrame(loop);
 }
 </script>
-<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{}));</script>
 <script>
 /* Instalar como app: mostra se está aberto como app e, quando o Chrome deixa, um botão de instalar */
 let instEv=null;
@@ -1845,5 +1855,6 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;window.__
 document.addEventListener('fullscreenchange',()=>window.__instUI());
 addEventListener('appinstalled',()=>{instEv=null;window.__instUI();const t=document.getElementById('cMode');if(t)t.textContent='Instalado! Feche esta aba e abra pelo ícone novo (lista de apps).'});
 </script>
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{}));</script>
 </body>
 </html>
