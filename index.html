@@ -192,14 +192,14 @@ body.layout #c{filter:brightness(.55)}
 #drivePad .steer{display:flex;gap:calc(8px*var(--k,1))}#drivePad .steer button{flex:1;background:#5b8cff;font-size:calc(20px*var(--k,1))}#dGas{background:#22b573}#dBrake{background:#e8452c}#dCruise{background:#1b1f3b;min-height:calc(46px*var(--k,1))!important;font-size:calc(13px*var(--k,1))!important}#dCruise.on{background:#ffc21a;color:#1b1f3b}
 #drivePad button.press{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
 body.layout #drivePad[hidden]{display:flex!important}
-#cInst[hidden],#instBox [hidden],#netBtn[hidden]{display:none!important}
+#cInst[hidden],#instBox [hidden],#netBtn[hidden],#fsBtn[hidden]{display:none!important}#fsBtn{font-size:18px;min-width:40px}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="fade"></div>
 <div id="hud">
-  <div class="row"><span id="money">$30</span><span id="clock">Dia 1 · 08:00</span><button class="hudbtn" id="shopBtn">Loja</button><button class="hudbtn" id="cfgBtn">Config</button><button class="hudbtn" id="exitBtn">Sair</button><button class="hudbtn" id="hudMin" aria-label="Minimizar painel">–</button></div>
+  <div class="row"><span id="money">$30</span><span id="clock">Dia 1 · 08:00</span><button class="hudbtn" id="shopBtn">Loja</button><button class="hudbtn" id="cfgBtn">Config</button><button class="hudbtn" id="fsBtn" aria-label="Tela cheia">⛶</button><button class="hudbtn" id="exitBtn">Sair</button><button class="hudbtn" id="hudMin" aria-label="Minimizar painel">–</button></div>
   <div class="body">
     <div class="bar">Comida<i><b id="bFood" style="background:#ff9f1c"></b></i></div>
     <div class="bar">Energia<i><b id="bEnergy" style="background:#3fa7ff"></b></i></div>
@@ -1538,6 +1538,9 @@ function netPanel(){openPanel('Jogar com amigos','Código desta cidade: '+roomCo
   {l:'Entrar na cidade de outra pessoa',sub:'Digite o código que ela mandou',fn:()=>{let c='';try{c=(prompt('Código da cidade (6 letras e números):','')||'');}catch(e){}c=c.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-Z2-9]{6}$/.test(c)){if(c)toast('O código tem 6 letras e números.');return;}netStop();lsSet('vidaCidadeRPSala',c);netStart();toast('Entrando na cidade '+c+'...');}},
   {l:'Conectar de novo',fn:()=>{netStop();NET.full=false;netStart();toast('Conectando...');}}],'Fechar');}
 $('netBtn').onclick=netPanel;
+{const fb=$('fsBtn'),d=document.documentElement;if(!d.requestFullscreen)fb.hidden=true;
+  const upd=()=>{fb.textContent=document.fullscreenElement?'🗗':'⛶';};document.addEventListener('fullscreenchange',upd);
+  fb.onclick=()=>{try{(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen({navigationUI:'hide'})).catch(()=>toast('Tela cheia não funciona aqui. Abra o jogo pelo ícone dele ou pelo Chrome.'));}catch(e){toast('Tela cheia não funciona aqui.');}};}
 function updLock(){$('lockBtn').textContent=S.locked!==false?'🔒 Casa trancada':'🔓 Casa aberta';}
 $('lockBtn').onclick=()=>{S.locked=S.locked===false;updLock();save();toast(S.locked?'Casa trancada 🔒 Só você entra.':'Casa destrancada 🔓 Quem joga com você pode visitar.');};
 $('mm').onclick=()=>$('mapBox').classList.toggle('big');
