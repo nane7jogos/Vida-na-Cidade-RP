@@ -1,7 +1,7 @@
 // Vida na Cidade RP - service worker. Cuida SÓ deste jogo (pasta do repositório Vida-na-Cidade-RP).
 // Cache com prefixo próprio "vidacidaderp-"; no activate apaga apenas caches com esse prefixo.
 const PREFIX='vidacidaderp-';
-const CACHE=PREFIX+'v9';
+const CACHE=PREFIX+'v10';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok&&c.put(u,r)).catch(()=>{})))));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});

@@ -17,6 +17,6 @@ Todos os jogos da conta Nane7jogos ficam no mesmo endereço (nane7jogos.github.i
 Arquivos: `index.html` (o jogo inteiro), `sw.js`, `manifest.webmanifest`, ícones `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`.
 Para atualizar: substituir `index.html` (e os outros só se mudarem). Se mudar `sw.js`, trocar o número em `CACHE` (v1, v2...).
 
-8. Jogo com amigos (até 6): presença em tempo real no Firebase `quick-duel-b29fe`, caminho `rooms/vcrp-<código da cidade>/p/<id>` (só fora do Claude). As casas de cada pessoa (qual casa da cidade é de quem, nome, tranca e móveis) ficam em `rooms/vcrp-<código>/h/<id>` e não somem quando a pessoa sai; com a dona fora do jogo a casa fica trancada. A cópia na nuvem guarda os dois modos (`d` = sozinha, `d2` = com amigos).
+8. Jogo com amigos (até 6): presença em tempo real no Firebase `quick-duel-b29fe`, caminho `rooms/vcrp-<código da cidade>/p/<id>` (só fora do Claude). As casas de cada pessoa (qual casa da cidade é de quem, nome, tranca e móveis) ficam em `rooms/vcrp-<código>/h/<id>` e não somem quando a pessoa sai; com a dona fora do jogo a casa fica trancada. Táxi dividido: o convite e o aceite vão nos campos `tx` e `txa` da presença. A cópia na nuvem guarda os dois modos (`d` = sozinha, `d2` = com amigos).
 
 9. **Para criar jogo novo ou resolver problema de instalação, ler o `NOVO-JOGO.md` do repositório do site: https://github.com/nane7jogos/nane7jogos.github.io/blob/main/NOVO-JOGO.md**
