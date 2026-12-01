@@ -1407,7 +1407,7 @@ function renderCfg(){const b=$('cfgBody');b.innerHTML=`<h2>Configuração</h2><p
     <label>Olhar arrastando o lado direito da tela (1ª e 3ª pessoa) <input type="checkbox" id="sLook"></label><label>Velocidade para virar <input type="range" id="sTurn" min="0.5" max="2" step="0.1"></label><div class="btns"><button id="sFull">Tela cheia</button></div><p>Funciona com o celular em pé ou deitado: é só girar.</p></div>
   <div class="set"><h3>Gráficos</h3><div class="btns"><button id="gHi">Bonitos</button><button id="gLo">Leves</button></div><p>Leve desliga as sombras e deixa o jogo mais rápido em celulares.</p></div>
   <div class="set"><h3>Controles</h3><p>${coarse?'Arraste o dedo em qualquer parte da tela para andar. Arrastar pouco = caminhar, arrastar muito = andar rápido. Botão Correr liga e desliga a corrida.\nBotão de 3 partes: em cima pula, no meio anda sem parar (toque de novo para parar), embaixo agacha (toque de novo para levantar).\nDe cima: o personagem vai para onde você arrasta. 1ª e 3ª pessoa: para cima anda, para os lados vira.\nDeslize da borda direita da tela para abrir a Loja.':'Setas ou WASD: andar · Shift: correr · Espaço: pular\nX: agachar · Q: andar sem parar · E: ação · C: carro · V: câmera · H: ir para casa\nNas telas: setas esquerda/direita trocam de página · Esc: voltar ao jogo'}</p></div>
-  <div class="set" id="instBox"><h3>Instalar como app</h3><p id="cMode">Verificando…</p><div class="btns"><button id="cInst" hidden>Instalar como app</button></div></div>
+  <div class="set" id="instBox"><h3>Modo de abertura</h3><p id="cMode">Verificando…</p><div class="btns"><button id="cInst" hidden>Instalar como app</button></div></div>
   <div class="set" id="bkBox"><h3>Código de recuperação</h3><p>O jogo guarda uma cópia na internet sozinho. Anote este código: se trocar de celular ou o jogo for apagado, digite ele aqui para voltar tudo.</p>
     <div id="bkCode" style="font-size:28px;font-weight:800;letter-spacing:3px;text-align:center;margin:6px 0">----</div><p id="bkMsg" style="text-align:center"></p>
     <label>Recuperar <input id="bkIn" maxlength="9" placeholder="Código de 8 letras" style="flex:1;font:700 18px 'Baloo 2',sans-serif;padding:8px 10px;border-radius:12px;border:2px solid #e2dcef;text-transform:uppercase;min-width:0"></label>
@@ -1836,12 +1836,13 @@ requestAnimationFrame(loop);
 <script>
 /* Instalar como app: mostra se está aberto como app e, quando o Chrome deixa, um botão de instalar */
 let instEv=null;
-const isAppMode=()=>matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const isAppMode=()=>!document.fullscreenElement&&(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true);
 window.__instUI=function(){const t=document.getElementById('cMode'),b=document.getElementById('cInst');if(!t)return;
   const m=['fullscreen','standalone','minimal-ui','browser'].find(x=>matchMedia('(display-mode: '+x+')').matches)||'browser';
-  t.textContent=isAppMode()?'Aberto como app instalado ('+(m==='fullscreen'?'tela cheia':m)+').':'Aberto no navegador. Para virar app: use o botão abaixo ou o menu ⋮ do Chrome > Instalar app. Não use "Criar atalho".';
+  t.textContent=isAppMode()?'Aberto como app ('+(m==='fullscreen'?'tela cheia':m)+'). Para conferir: nos recentes deve aparecer o ícone do jogo, não o do Chrome.':(document.fullscreenElement?'Tela cheia ligada pelo botão do jogo: isso não é o app instalado. Para virar app: use o botão Instalar como app ou o menu ⋮ do Chrome > Instalar app. Não use "Criar atalho".':'Aberto no navegador. Para virar app: use o botão abaixo ou o menu ⋮ do Chrome > Instalar app. Não use "Criar atalho".');
   if(b){b.hidden=!(instEv&&!isAppMode());b.onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;window.__instUI()}}};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;window.__instUI()});
+document.addEventListener('fullscreenchange',()=>window.__instUI());
 addEventListener('appinstalled',()=>{instEv=null;window.__instUI();const t=document.getElementById('cMode');if(t)t.textContent='Instalado! Feche esta aba e abra pelo ícone novo (lista de apps).'});
 </script>
 </body>
