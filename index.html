@@ -1550,6 +1550,8 @@ matchMedia('(orientation:landscape)').addEventListener('change',e=>{if(!e.matche
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&wide&&!matchMedia('(orientation:landscape)').matches)setWide(false);setTimeout(resize,200);});
 $('runBtn').onclick=()=>{runOn=!runOn;$('runBtn').classList.toggle('on',runOn);$('runBtn').textContent=runOn?'Correndo':'Correr';};
 $('hudMin').onclick=()=>{cfg.hudMin=!cfg.hudMin;applyCfg();saveCfg();};
+window.__n7save=bg=>{ try{save()}catch(e){} try{cloudBk(true)}catch(e){} if(!bg) window.__n7p=true; }; window.__n7resume=()=>{ window.__n7p=false; };
+
 $('mapMin').onclick=()=>{cfg.mapMin=!cfg.mapMin;applyCfg();saveCfg();};
 $('vwX').onclick=closeViewer;
 $('exitBtn').onclick=()=>openPanel('Sair do jogo?','Seu progresso já está salvo.',[{l:'Voltar ao menu inicial',sub:'Para escolher o modo ou trocar de jogo',main:1,fn:()=>{save();if(MODE==='multi')netStop();started=false;location.reload();}},
@@ -2009,7 +2011,7 @@ function hud(dt){{const n=pens().length,el=$('pen'),t=n?'Penalidade: recoloque '
       mc.save();mc.translate(S.x*MS,S.z*MS);mc.rotate(-S.a+Math.PI);mc.fillStyle='#ff5a36';mc.strokeStyle='#fff';mc.lineWidth=2;mc.beginPath();mc.moveTo(0,-9);mc.lineTo(7,7);mc.lineTo(0,3);mc.lineTo(-7,7);mc.closePath();mc.fill();mc.stroke();mc.restore();}}
 }
 let fpsAcc=0,fpsN=0,fpsT=0;
-function loop(now){const rdt=(now-last)/1000,dt=Math.min(.05,rdt);last=now;if(started&&$('screen').hidden&&$('panel').hidden&&rdt<1){fpsAcc+=rdt;fpsN++;fpsT+=rdt;if(fpsT>4){const avg=fpsAcc/fpsN;fpsAcc=fpsN=fpsT=0;if(avg>1/24&&cfg.high&&!cfg.autoLow){cfg.high=false;cfg.autoLow=1;sun.castShadow=false;walkers.forEach(w=>w.m.traverse(o=>o.castShadow=false));saveCfg();resize();toast('Deixei os gráficos leves para o jogo não travar. Dá para voltar em Config > Gráficos.');}}}const paused=!$('panel').hidden||!$('screen').hidden||!!LAY;if(!paused)update(dt);else updateCam(0);doorTick(dt);try{netTick(dt)}catch(e){}hud(dt);if($('screen').hidden)renderer.render(scene,cam);try{pvTick(dt)}catch(e){}requestAnimationFrame(loop);}
+function loop(now){const rdt=(now-last)/1000,dt=Math.min(.05,rdt);last=now;if(started&&$('screen').hidden&&$('panel').hidden&&rdt<1){fpsAcc+=rdt;fpsN++;fpsT+=rdt;if(fpsT>4){const avg=fpsAcc/fpsN;fpsAcc=fpsN=fpsT=0;if(avg>1/24&&cfg.high&&!cfg.autoLow){cfg.high=false;cfg.autoLow=1;sun.castShadow=false;walkers.forEach(w=>w.m.traverse(o=>o.castShadow=false));saveCfg();resize();toast('Deixei os gráficos leves para o jogo não travar. Dá para voltar em Config > Gráficos.');}}}const paused=!$('panel').hidden||!$('screen').hidden||!!LAY||!!window.__n7p;if(!paused)update(dt);else updateCam(0);doorTick(dt);try{netTick(dt)}catch(e){}hud(dt);if($('screen').hidden)renderer.render(scene,cam);try{pvTick(dt)}catch(e){}requestAnimationFrame(loop);}
 
 function begin(st){if(CARRY){if(CARRY.g)scene.remove(CARRY.g);if(CARRY.gh&&CARRY.gh.parent)CARRY.gh.parent.remove(CARRY.gh);$('aimPad').hidden=true;if(CARRY.q)CARRY.q.held=false;CARRY=null;}clearOwnership();S=Object.assign(fresh(),st||{});if(!S.plots)S.plots={};if(!S.decor)S.decor={};S.v=0;S.jy=0;S.jv=0;if(!VIEWS[S.view])S.view='top';
   S.sit=null;S.gas=S.brake=S.stL=S.stR=false;S.cruise=false;if(!S.look||!S.look.g)S.look=fresh().look;if(!S.av){const r=avFromOld(S);S.av=r.av;S.own=Object.assign(r.own,S.own||{});}else{S.av=Object.assign(avDefault(S.av.gender!=='menino'),S.av);S.own=S.own||{};}buildPlayer();updLock();updMulti();parkCar();buildCar();refreshItems();updDrive();petsMigrate();buildPets();buildOwnCar();loadOwnership();if(S.inside&&!rooms[S.inside])S.inside=null;setVis();player.position.y=groundY(S.x,S.z);camYaw=S.a;snapCam();}
@@ -2134,5 +2136,23 @@ document.addEventListener('fullscreenchange',()=>window.__instUI());
 addEventListener('appinstalled',()=>{instEv=null;window.__instUI();const t=document.getElementById('cMode');if(t)t.textContent='Instalado! Feche esta aba e abra pelo ícone novo (lista de apps).'});
 </script>
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{}));</script>
+<!-- Botão fixo 💾 Sair (igual em todos os jogos da Nane7jogos): salva e mostra como sair -->
+<style>
+#n7sair{position:fixed;left:max(6px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);z-index:2147483000;width:46px;height:46px;border-radius:14px;border:2px solid #ffffff88;background:#000000a8;color:#fff;font-size:22px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 3px 8px #0006;touch-action:manipulation}
+#n7ov{position:fixed;inset:0;z-index:2147483001;background:#0b1020e8;display:flex;align-items:center;justify-content:center;padding:18px;font-family:system-ui,sans-serif}
+#n7ov[hidden]{display:none!important}
+#n7ov .c{background:#fff;color:#1d2433;border-radius:22px;max-width:380px;width:100%;padding:22px 20px;text-align:center;box-shadow:0 12px 40px #0008}
+#n7ov h2{margin:0 0 8px;font-size:26px}#n7ov p{margin:6px 0;font-size:17px;line-height:1.4}
+#n7ov button{margin-top:14px;width:100%;min-height:52px;border:0;border-radius:16px;background:#2ec27e;color:#fff;font-size:19px;font-weight:700;cursor:pointer}
+</style>
+<button id="n7sair" aria-label="Salvar e sair" title="Salvar e sair">💾</button>
+<div id="n7ov" hidden><div class="c"><h2>💾 Jogo salvo!</h2><p>Seu progresso está guardado.</p>
+<p><b>Para sair:</b> aperte o botão de início do celular ⚪ ou deslize de baixo para cima.</p>
+<button id="n7volta">▶ Voltar ao jogo</button></div></div>
+<script>(function(){var b=document.getElementById('n7sair'),o=document.getElementById('n7ov');
+b.addEventListener('pointerdown',function(e){e.stopPropagation()});
+b.onclick=function(e){e.stopPropagation();try{window.__n7save&&window.__n7save()}catch(_){}o.hidden=false};
+document.getElementById('n7volta').onclick=function(){o.hidden=true;try{window.__n7resume&&window.__n7resume()}catch(_){}};
+document.addEventListener('visibilitychange',function(){if(document.hidden){try{window.__n7save&&window.__n7save(true)}catch(_){}}});})();</script>
 </body>
 </html>
