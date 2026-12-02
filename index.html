@@ -1550,6 +1550,8 @@ matchMedia('(orientation:landscape)').addEventListener('change',e=>{if(!e.matche
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&wide&&!matchMedia('(orientation:landscape)').matches)setWide(false);setTimeout(resize,200);});
 $('runBtn').onclick=()=>{runOn=!runOn;$('runBtn').classList.toggle('on',runOn);$('runBtn').textContent=runOn?'Correndo':'Correr';};
 $('hudMin').onclick=()=>{cfg.hudMin=!cfg.hudMin;applyCfg();saveCfg();};
+/* música já ao abrir (no app instalado o Chrome deixa); se não deixar, começa no primeiro toque */
+try{if(cfg.music)Music.init()}catch(e){}addEventListener('pointerdown',()=>{try{if(cfg.music)Music.init()}catch(e){}},{capture:true,once:true});
 window.__n7save=bg=>{ try{save()}catch(e){} try{cloudBk(true)}catch(e){} if(!bg) window.__n7p=true; }; window.__n7resume=()=>{ window.__n7p=false; };
 
 $('mapMin').onclick=()=>{cfg.mapMin=!cfg.mapMin;applyCfg();saveCfg();};
