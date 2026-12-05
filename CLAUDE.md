@@ -22,3 +22,5 @@ Para atualizar: substituir `index.html` (e os outros só se mudarem). Se mudar `
 8b. `orientation` do manifesto fica `"any"` (como já está). NUNCA `"landscape"`: com o deitado travado o Android mostra o ícone do Chrome nos recentes (Racha Nitro, 02/12/2026). Problema estranho de instalação: testar com uma cópia em pasta nova, com id e prefixos próprios, nunca no jogo de verdade.
 
 9. **Para criar jogo novo ou resolver problema de instalação, ler o `NOVO-JOGO.md` do repositório do site: https://github.com/nane7jogos/nane7jogos.github.io/blob/main/NOVO-JOGO.md**
+
+10. **Skills dos jogos:** ficam em `.claude/skills/` do repositório do site (https://github.com/nane7jogos/nane7jogos.github.io/tree/main/.claude/skills): `nane7jogos-jogos` (cuidar dos jogos) e `fabrica-de-jogos` (criar jogo novo). Ler antes de criar ou mudar um jogo.
